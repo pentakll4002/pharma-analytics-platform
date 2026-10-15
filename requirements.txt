@@ -8,3 +8,4 @@ seaborn
 matplotlib
 ipykernel
 scikit-learn
+apache-airflow-providers-snowflake

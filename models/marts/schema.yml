@@ -1,4 +1,4 @@
-version: 1
+version: 2
 
 models:
   - name: dim_products
@@ -53,20 +53,17 @@ models:
         description: "FK tới dim_branches"
         tests:
           - relationships:
-              arguments: 
-                to: ref('dim_branches')
-                field: branch_key
+              to: ref('dim_branches')
+              field: branch_key
       - name: product_key
         description: "FK tới dim_products"
         tests:
           - relationships:
-              arguments: 
-                to: ref('dim_products')
-                field: product_key
+              to: ref('dim_products')
+              field: product_key
       - name: date_key
         description: "FK tới dim_date"
         tests:
           - relationships:
-              arguments: 
-                to: ref('dim_date')
-                field: date_key
+              to: ref('dim_date')
+              field: date_key

@@ -1,5 +1,93 @@
-version: '3.8'
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: docker/airflow.Dockerfile
+  env_file: .env
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+    DBT_PROFILES_DIR: /dbt
+    DBT_LOG_PATH: /tmp/dbt_logs
+    DBT_TARGET_PATH: /tmp/dbt_target
+    AIRFLOW__METRICS__STATSD_ON: 'true'
+    AIRFLOW__METRICS__STATSD_HOST: 'statsd-exporter'
+    AIRFLOW__METRICS__STATSD_PORT: '8125'
+    AIRFLOW__METRICS__STATSD_PREFIX: 'airflow'
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./models:/dbt/models
+    - ./data:/dbt/data
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    postgres:
+      condition: service_healthy
+
 services:
+  # --- Airflow Metadata DB ---
+  postgres:
+    image: postgres:15-alpine
+    container_name: airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Airflow Init (one-time setup) ---
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow-init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username admin \
+          --password admin \
+          --firstname Admin \
+          --lastname User \
+          --role Admin \
+          --email admin@pharma.local
+    restart: "no"
+
+  # --- Airflow Webserver (UI) ---
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+
+  # --- Airflow Scheduler ---
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type SchedulerJob --hostname $(hostname)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+
+  # --- dbt standalone (chạy thủ công) ---
   dbt-runner:
     build:
       context: .
@@ -38,8 +126,72 @@ services:
     container_name: data-loader
     env_file: .env
     volumes:
-      - ./data:/dbt/data:ro              # Mount data folder chứa CSV
+      - ./data:/dbt/data:ro
     entrypoint: ["python"]
     command: ["app.py"]
     profiles:
-      - loader                            # Chạy: docker compose --profile loader up data-loader
+      - loader
+
+  # --- Observability Stack (Prometheus + Grafana + StatsD Exporter) ---
+  statsd-exporter:
+    image: prom/statsd-exporter:v0.26.1
+    container_name: airflow-statsd-exporter
+    restart: always
+    ports:
+      - "9102:9102"
+      - "8125:8125/udp"
+    volumes:
+      - ./monitoring/statsd-exporter/mappings.yml:/etc/statsd-exporter/statsd.yaml:ro
+    command:
+      - "--statsd.mapping-config=/etc/statsd-exporter/statsd.yaml"
+      - "--statsd.listen-udp=:8125"
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: airflow-prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    depends_on:
+      - statsd-exporter
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: airflow-grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres-data:
+  airflow-logs:
+  prometheus-data:
+  grafana-data:

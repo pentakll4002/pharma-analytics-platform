@@ -1,0 +1,44 @@
+mappings:
+  # 1. DAG run duration
+  - match: "airflow.dagrun.duration.success.*"
+    name: "airflow_dagrun_duration_seconds"
+    labels:
+      status: "success"
+      dag_id: "$1"
+
+  - match: "airflow.dagrun.duration.failed.*"
+    name: "airflow_dagrun_duration_seconds"
+    labels:
+      status: "failed"
+      dag_id: "$1"
+
+  # 2. Task duration
+  - match: "airflow.dag.*.*.duration"
+    name: "airflow_task_duration_seconds"
+    labels:
+      dag_id: "$1"
+      task_id: "$2"
+
+  # 3. Operator successes & failures (Regex matching)
+  - match: "airflow\\.operator_(successes|failures)_(\\w+)"
+    match_type: regex
+    name: "airflow_operator_$1_total"
+    labels:
+      operator: "$2"
+
+  # 4. Task instance finish (ti_finish)
+  - match: "airflow\\.ti_finish\\.(\\w+)\\.(\\w+)\\.(\\w+)"
+    match_type: regex
+    name: "airflow_ti_finish_total"
+    labels:
+      dag_id: "$1"
+      task_id: "$2"
+      state: "$3"
+
+  # 5. Scheduler heartbeat
+  - match: "airflow.scheduler_heartbeat"
+    name: "airflow_scheduler_heartbeat"
+
+  # 6. Default fallback for other Airflow metrics
+  - match: "airflow.*"
+    name: "airflow_$1"
