@@ -1,5 +1,7 @@
 {{ config(
-    materialized='table',
+    materialized='incremental',
+    unique_key='transaction_id',
+    cluster_by=['date_key'],
     schema='MARTS'
 ) }}
 
@@ -41,3 +43,7 @@ LEFT JOIN dim_branches b ON s.branch_name = b.branch_name
 LEFT JOIN dim_products p ON s.product_id = p.product_id
 LEFT JOIN dim_date d ON s.transaction_at::DATE = d.date_day
 LEFT JOIN dim_categories c ON s.category_path = c.category_path
+
+{% if is_incremental() %}
+WHERE s.transaction_at > (SELECT COALESCE(MAX(transaction_at), '1900-01-01'::TIMESTAMP) FROM {{ this }})
+{% endif %}

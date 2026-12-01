@@ -9,3 +9,6 @@ matplotlib
 ipykernel
 scikit-learn
 apache-airflow-providers-snowflake
+pytest
+streamlit
+plotly
