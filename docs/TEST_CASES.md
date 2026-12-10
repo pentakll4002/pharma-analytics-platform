@@ -1,0 +1,14 @@
+# Test Cases & Kiểm thử chức năng (QA / Data Validation)
+
+| ID | Tên Test Case | Loại | Điều kiện trước (Precondition) | Các bước thực hiện (Steps) | Dữ liệu test (Test Data) | Kết quả mong đợi (Expected Result) | Kết quả thực tế (Actual Result) | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-01 | Kiểm tra nạp dữ liệu CSV lên Snowflake | Positive | `.env` cấu hình đúng, có file CSV trong `data/` | Chạy `python app.py` | 5 file CSV (2,558,350 dòng) | Bảng `DBT_DB.DBT_SCHEMA.BANHANG` có đủ 2,558,350 dòng, không lỗi | Đã nạp đủ 2,558,350 dòng | PASS |
+| TC-02 | Kiểm tra chạy `dbt run` tạo đủ 7 models | Positive | Dữ liệu `BANHANG` đã có trên Snowflake | Chạy `dbt run --profiles-dir .` | Toàn bộ bảng `raw` | 7/7 models PASS (staging, intermediate, 4 dims, 1 incremental fact) | PASS 7/7 trong 15.76s | PASS |
+| TC-03 | Kiểm tra `dbt test` (unique, not_null, FK) | Positive | `dbt run` đã hoàn tất | Chạy `dbt test --profiles-dir .` | 12 tests trong `schema.yml` | 12/12 tests PASS, 0 lỗi | PASS 12/12 trong 6.10s | PASS |
+| TC-04 | Kiểm tra `dbt snapshot` SCD Type 2 | Positive | `dim_products` đã tồn tại | Chạy `dbt snapshot --profiles-dir .` | 11,934 sản phẩm | Bảng `SNAPSHOTS.snap_products` tạo thành công 11,934 dòng | PASS 1/1 (11,934 dòng) | PASS |
+| TC-05 | Kiểm tra chạy lại `fct_sales` (Idempotency) | Positive | `fct_sales` đã có dữ liệu | Chạy `dbt run --select fct_sales` lần 2 khi không có dữ liệu mới | Dữ liệu không đổi | Số dòng `fct_sales` giữ nguyên, không bị nhân đôi `transaction_id` | Không phát sinh duplicate | PASS |
+| TC-06 | Giá trị biên: Chi nhánh có doanh thu = 0 | Boundary | Có chi nhánh chưa phát sinh đơn hàng | Tính `Gross Margin %` trên dashboard/SQL | `item_revenue = 0`, `gross_profit = 0` | Không bị lỗi `Division by Zero`, hiển thị `0.0%` nhờ `NULLIF` | Hiển thị `0.0%` | PASS |
+| TC-07 | Giá trị biên: Ngày không có dữ liệu giao dịch | Boundary | Chọn ngày nghỉ lễ/không có đơn | Lọc dashboard theo ngày không có giao dịch | `date_day = '2026-01-01'` (giả định trống) | Dashboard hiển thị `0` hoặc thông báo trống, không crash app | Cần UAT xác nhận thêm | PENDING |
+| TC-08 | Negative: Sai mật khẩu Snowflake trong `.env` | Negative | Đặt sai `SNOWFLAKE_PASSWORD` | Chạy `python app.py` | Password sai | Script báo `[ERROR] Incorrect username or password`, thoát với exit code 1 | Báo lỗi rõ ràng, exit 1 | PASS |
+| TC-09 | Negative: Chạy CI khi không có thư mục `data/` | Negative | Môi trường GitHub Actions không có `data/` | Chạy `pytest tests/ -v` | Không có thư mục `data/` | `test_project_structure_exists` PASS, các test CSV tự động `SKIPPED` | PASS 1, SKIPPED 2 | PASS |
+| TC-10 | Đối soát tổng doanh thu Dashboard vs Snowflake | Positive | Dashboard Streamlit đang kết nối Snowflake | So sánh `Total Revenue` trên UI với `SELECT SUM(item_revenue) FROM MARTS.FCT_SALES` | 50,000 dòng / toàn bảng | Sai số = 0% giữa UI và SQL gốc | Cần chạy UAT thực tế | PENDING |

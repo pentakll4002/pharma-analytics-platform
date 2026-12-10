@@ -1,0 +1,29 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T10:10:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="erd-star-schema" name="Star Schema ERD">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="fct" value="FCT_SALES (Incremental)&#xa;---&#xa;PK transaction_id&#xa;FK date_key&#xa;FK branch_key&#xa;FK product_key&#xa;FK category_key&#xa;quantity, unit_price, unit_cost&#xa;item_revenue, gross_profit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#2563eb;align=left;spacingLeft=8;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="200" width="220" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="DIM_BRANCHES&#xa;---&#xa;PK branch_key&#xa;branch_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="DIM_PRODUCTS&#xa;---&#xa;PK product_key&#xa;product_id, product_name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="340" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="DIM_DATE&#xa;---&#xa;PK date_key&#xa;date_day, month, year" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="100" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4" value="DIM_CATEGORIES&#xa;---&#xa;PK category_key&#xa;category_path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16a34a;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="340" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="ed1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d1" target="fct"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ed2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d2" target="fct"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ed3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d3" target="fct"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ed4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="d4" target="fct"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

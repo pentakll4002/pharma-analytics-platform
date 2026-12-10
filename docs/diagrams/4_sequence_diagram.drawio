@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T10:25:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="sequence-diagram" name="Sequence Diagram (Full)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="SEQUENCE DIAGRAM — PHARMA ANALYTICS PIPELINE (WITH ALT PASS/FAIL)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="640" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="p1" value="Airflow&#xa;Scheduler" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fef3c7;strokeColor=#d97706;" vertex="1" parent="1">
+          <mxGeometry x="50" y="70" width="110" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="app.py&#xa;(Ingestion)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dcfce7;strokeColor=#16a34a;" vertex="1" parent="1">
+          <mxGeometry x="220" y="70" width="110" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="Snowflake&#xa;DWH" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dbeafe;strokeColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="390" y="70" width="110" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4" value="dbt-core&#xa;(Transform/Test)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e0e7ff;strokeColor=#4f46e5;" vertex="1" parent="1">
+          <mxGeometry x="560" y="70" width="120" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="p5" value="Prometheus&#xa;&amp; Grafana" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f3e8ff;strokeColor=#9333ea;" vertex="1" parent="1">
+          <mxGeometry x="740" y="70" width="110" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="p6" value="Streamlit&#xa;BI Dashboard" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dcfce7;strokeColor=#16a34a;" vertex="1" parent="1">
+          <mxGeometry x="910" y="70" width="110" height="560" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m1" value="1. Trigger DAG (09:00 VN)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="105" y="140" as="sourcePoint"/><mxPoint x="275" y="140" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. PUT + COPY INTO BANHANG (RAW)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="275" y="180" as="sourcePoint"/><mxPoint x="445" y="180" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. Run dbt run &amp; dbt snapshot" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="105" y="225" as="sourcePoint"/><mxPoint x="620" y="225" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. Build MARTS (Star Schema + SCD2)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="620" y="265" as="sourcePoint"/><mxPoint x="445" y="265" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. Execute dbt test (12 data tests)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="620" y="310" as="sourcePoint"/><mxPoint x="445" y="310" as="targetPoint"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="alt" value="alt [dbt test PASS vs FAIL]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=180;height=25;fillColor=none;strokeColor=#64748b;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="940" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="m6" value="6a. [PASS] Query MARTS.FCT_SALES" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#16a34a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="965" y="400" as="sourcePoint"/><mxPoint x="445" y="400" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="6b. [FAIL] Push Alert &amp; Stop Pipeline" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#dc2626;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="105" y="485" as="sourcePoint"/><mxPoint x="795" y="485" as="targetPoint"/></mxGeometry>
+        </mxCell>
+
+        <mxCell id="m8" value="7. Push StatsD metrics (UDP 8125)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="105" y="575" as="sourcePoint"/><mxPoint x="795" y="575" as="targetPoint"/></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
